@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroVision AI</title>
+  <style>
+    /* ── Reset & base ───────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:   #2e7d32;
+      --green-l: #43a047;
+      --green-d: #1b5e20;
+      --bg:      #f4f6f4;
+      --card:    #ffffff;
+      --border:  #dde3dd;
+      --text:    #1a1a1a;
+      --muted:   #6b7b6b;
+      --danger:  #c62828;
+      --warn:    #e65100;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────────────── */
+    header {
+      background: var(--green-d);
+      color: #fff;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: .5px; }
+    header .badge {
+      margin-left: auto;
+      font-size: 0.75rem;
+      background: rgba(255,255,255,0.15);
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+    }
+
+    /* ── Layout ─────────────────────────────────────────────────────────── */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
+    .full-width { grid-column: 1 / -1; }
+
+    /* ── Card ────────────────────────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .card-header {
+      background: var(--green);
+      color: #fff;
+      padding: 0.6rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card-body { padding: 1rem; }
+
+    /* ── Status dots ─────────────────────────────────────────────────────── */
+    .dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.green { background: #69f0ae; }
+    .dot.red   { background: #ef5350; }
+    .dot.grey  { background: #90a4ae; }
+
+    /* ── Vídeo ───────────────────────────────────────────────────────────── */
+    .video-wrap {
+      background: #111;
+      border-radius: 6px;
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .video-placeholder {
+      color: #555;
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    /* ── Status bar ──────────────────────────────────────────────────────── */
+    .status-bar {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      padding: 0.6rem 0 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .status-bar span { display: flex; align-items: center; gap: 0.35rem; }
+
+    /* ── Tabela de eventos ───────────────────────────────────────────────── */
+    .events-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .events-table th {
+      text-align: left;
+      padding: 0.45rem 0.6rem;
+      border-bottom: 2px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+    .events-table td {
+      padding: 0.45rem 0.6rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .events-table tr:last-child td { border-bottom: none; }
+    .events-table tr:hover td { background: #f0f4f0; }
+
+    .label-badge {
+      display: inline-block;
+      background: #e8f5e9;
+      color: var(--green-d);
+      border-radius: 4px;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .conf-bar-wrap {
+      width: 60px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      height: 6px;
+      overflow: hidden;
+    }
+    .conf-bar { height: 6px; background: var(--green-l); border-radius: 3px; }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 1.5rem;
+      font-size: 0.85rem;
+    }
+
+    /* ── Capturas ────────────────────────────────────────────────────────── */
+    .captures-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 0.5rem;
+    }
+    .captures-grid img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .captures-grid img:hover { opacity: .8; }
+
+    /* ── Chat ────────────────────────────────────────────────────────────── */
+    #chat-box {
+      height: 280px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.75rem;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      font-size: 0.85rem;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--green-d);
+      color: #fff;
+      border-bottom-right-radius: 2px;
+    }
+    .msg.agent {
+      align-self: flex-start;
+      background: #e8f5e9;
+      color: var(--text);
+      border-bottom-left-radius: 2px;
+    }
+    .msg.error {
+      align-self: flex-start;
+      background: #ffebee;
+      color: var(--danger);
+    }
+    .msg.typing {
+      align-self: flex-start;
+      background: #eeeeee;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.6rem;
+    }
+    .chat-input-row input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .chat-input-row input:focus { border-color: var(--green-l); }
+    .chat-input-row button {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .chat-input-row button:hover { background: var(--green-l); }
+    .chat-input-row button:disabled { background: #aaa; cursor: not-allowed; }
+
+    .quick-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+    .quick-btns button {
+      background: transparent;
+      border: 1px solid var(--green);
+      color: var(--green-d);
+      border-radius: 20px;
+      padding: 0.25rem 0.65rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .quick-btns button:hover {
+      background: var(--green);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg width="22" height="22" fill="none" viewBox="0 0 24 24">
+    <path fill="#69f0ae" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>
+  </svg>
+  <h1>AgroVision AI</h1>
+  <span class="badge" id="health-badge">carregando…</span>
+</header>
+
+<div class="container">
+
+  <!-- ── Câmera ── -->
+  <div class="card">
+    <div class="card-header">
+      <span class="dot grey" id="cam-dot"></span>
+      Câmera ao vivo
+    </div>
+    <div class="card-body">
+      <div class="video-wrap">
+        <img id="video-stream" src="/video_feed" alt="Stream"
+             onerror="this.style.display='none'; document.getElementById('video-placeholder').style.display='block';" />
+        <div class="video-placeholder" id="video-placeholder" style="display:none;">
+          Aguardando conexão com a câmera…
+        </div>
+      </div>
+      <div class="status-bar" id="cam-status-bar">
+        <span><span class="dot grey" id="cam-online-dot"></span> <span id="cam-online-text">verificando…</span></span>
+        <span id="cam-type-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Eventos recentes ── -->
+  <div class="card">
+    <div class="card-header">
+      📋 Eventos recentes
+      <span id="events-count" style="margin-left:auto; font-weight:400; opacity:.85;"></span>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div id="events-container">
+        {% if events %}
+        <table class="events-table">
+          <thead>
+            <tr>
+              <th>Horário</th>
+              <th>Label</th>
+              <th>Confiança</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in events %}
+            <tr>
+              <td>{{ e.event_time }}</td>
+              <td><span class="label-badge">{{ e.label }}</span></td>
+              <td>
+                <div style="display:flex; align-items:center; gap:.4rem;">
+                  <div class="conf-bar-wrap">
+                    <div class="conf-bar" style="width:{{ (e.confidence * 100)|int }}%"></div>
+                  </div>
+                  <span>{{ "%.0f"|format(e.confidence * 100) }}%</span>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">Nenhum evento detectado ainda.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Capturas ── -->
+  <div class="card">
+    <div class="card-header">🖼️ Capturas salvas</div>
+    <div class="card-body">
+      {% if captures %}
+      <div class="captures-grid">
+        {% for c in captures %}
+        <img src="{{ c }}" alt="captura" title="{{ c }}"
+             onclick="window.open('{{ c }}', '_blank')" />
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">Nenhuma captura disponível ainda.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ── Chat do agente ── -->
+  <div class="card">
+    <div class="card-header">
+      🤖 Agente AgroVision
+      <span id="agent-status-text" style="margin-left:auto; font-weight:400; opacity:.85; font-size:.75rem;"></span>
+    </div>
+    <div class="card-body">
+      <div id="chat-box"></div>
+
+      <div class="quick-btns">
+        <button onclick="quickAsk('Leia os eventos recentes, avalie o risco e recomende a próxima ação.')">Análise geral</button>
+        <button onclick="quickAsk('Existe algum padrão no monitoramento atual?')">Padrões</button>
+        <button onclick="quickAsk('Avalie o risco operacional agora.')">Risco</button>
+        <button onclick="quickAsk('Resuma a situação da câmera em 3 pontos.')">Resumo</button>
+      </div>
+
+      <div class="chat-input-row">
+        <input id="chat-input" type="text" placeholder="Pergunte ao agente…"
+               onkeydown="if(event.key==='Enter') sendChat()" />
+        <button id="chat-btn" onclick="sendChat()">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  // ── Estado ────────────────────────────────────────────────────────────────
+  const chatHistory = [];
+
+  // ── Utilitários ───────────────────────────────────────────────────────────
+  function appendMsg(role, text) {
+    const box = document.getElementById('chat-box');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function setBtn(disabled) {
+    document.getElementById('chat-btn').disabled = disabled;
+    document.getElementById('chat-input').disabled = disabled;
+  }
+
+  // ── Chat ──────────────────────────────────────────────────────────────────
+  async function sendChat() {
+    const input = document.getElementById('chat-input');
+    const question = input.value.trim();
+    if (!question) return;
+    input.value = '';
+
+    appendMsg('user', question);
+    chatHistory.push({ role: 'user', content: question });
+    setBtn(true);
+
+    const typing = appendMsg('typing', 'Agente analisando…');
+
+    try {
+      const resp = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, history: chatHistory.slice(-8) }),
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({ error: resp.statusText }));
+        typing.remove();
+        appendMsg('error', '⚠️ ' + (err.error || 'Erro ao contatar o agente.'));
+        setBtn(false);
+        return;
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      typing.remove();
+
+      const agentDiv = appendMsg('agent', '');
+      let fullText = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        fullText += chunk;
+        agentDiv.textContent = fullText;
+        document.getElementById('chat-box').scrollTop = 99999;
+      }
+
+      chatHistory.push({ role: 'assistant', content: fullText });
+
+    } catch (e) {
+      typing.remove();
+      appendMsg('error', '⚠️ Falha de conexão: ' + e.message);
+    }
+
+    setBtn(false);
+    document.getElementById('chat-input').focus();
+  }
+
+  function quickAsk(text) {
+    document.getElementById('chat-input').value = text;
+    sendChat();
+  }
+
+  // ── Status da câmera ──────────────────────────────────────────────────────
+  async function refreshCameraStatus() {
+    try {
+      const resp = await fetch('/camera/status');
+      const data = await resp.json();
+
+      const dot = document.getElementById('cam-dot');
+      const onlineDot = document.getElementById('cam-online-dot');
+      const onlineText = document.getElementById('cam-online-text');
+      const typeText = document.getElementById('cam-type-text');
+
+      const isOnline = data.online && data.connected;
+      dot.className = 'dot ' + (isOnline ? 'green' : 'red');
+      onlineDot.className = 'dot ' + (isOnline ? 'green' : 'red');
+      onlineText.textContent = isOnline ? 'online' : 'offline';
+      typeText.textContent = data.source_type ? `tipo: ${data.source_type}` : '';
+
+    } catch (_) { /* silencioso */ }
+  }
+
+  // ── Status do agente ──────────────────────────────────────────────────────
+  async function refreshAgentStatus() {
+    try {
+      const resp = await fetch('/agent/status');
+      const data = await resp.json();
+      const el = document.getElementById('agent-status-text');
+      el.textContent = `${data.events_in_context} eventos no contexto`;
+    } catch (_) { /* silencioso */ }
+  }
+
+  // ── Health ────────────────────────────────────────────────────────────────
+  async function refreshHealth() {
+    try {
+      const resp = await fetch('/health');
+      const data = await resp.json();
+      document.getElementById('health-badge').textContent =
+        `${data.total_events} eventos totais`;
+    } catch (_) { /* silencioso */ }
+  }
+
+  // ── Boot ──────────────────────────────────────────────────────────────────
+  refreshCameraStatus();
+  refreshAgentStatus();
+  refreshHealth();
+  setInterval(refreshCameraStatus, 5000);
+  setInterval(refreshAgentStatus, 10000);
+  setInterval(refreshHealth, 15000);
+</script>
+
+</body>
+</html>
